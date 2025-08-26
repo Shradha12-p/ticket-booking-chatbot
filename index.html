@@ -1,45 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Ticket Chatbot</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
-        #container { width: 450px; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); padding: 20px; }
-        #chatbox { height: 400px; border: 1px solid #ccc; overflow-y: auto; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
-        .user { text-align: right; color: blue; }
-        .bot { text-align: left; color: green; }
-        #userInput { width: 75%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
-        #send { padding: 8px 15px; border: none; background: #007BFF; color: white; border-radius: 5px; cursor: pointer; }
-    </style>
+  <meta charset="UTF-8">
+  <title>Trackila Smart Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div id="container">
-        <h2>🎫 Ticket Booking Chatbot</h2>
-        <div id="chatbox"></div>
-        <input id="userInput" type="text" placeholder="Type a message...">
-        <button id="send">Send</button>
+  <div class="chat-container">
+    <div id="chat-box" class="chat-box"></div>
+    <div class="input-container">
+      <input type="text" id="user-input" placeholder="Ask me about buses...">
+      <button onclick="sendMessage()">Send</button>
     </div>
+  </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        function sendMessage(){
-            var msg = $("#userInput").val();
-            if(msg.trim() == "") return;
-            
-            $("#chatbox").append("<p class='user'><b>You:</b> " + msg + "</p>");
-            
-            $.post("/get", { msg: msg }, function(data){
-                $("#chatbox").append("<p class='bot'><b>Bot:</b> " + data.reply.replace(/\n/g, '<br>') + "</p>");
-                $("#chatbox").scrollTop($("#chatbox")[0].scrollHeight);
-                $("#userInput").val("");
-            });
-        }
+  <script>
+    async function sendMessage() {
+      const inputField = document.getElementById("user-input");
+      const message = inputField.value.trim();
+      if (!message) return;
 
-        $("#send").click(sendMessage);
-        $("#userInput").keypress(function(e){
-            if(e.which == 13) sendMessage(); // press Enter to send
-        });
-    </script>
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<div class="user-message">You: ${message}</div>`;
+
+      inputField.value = "";
+
+      const response = await fetch("/get", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+      });
+
+      const data = await response.json();
+      chatBox.innerHTML += `<div class="bot-message">Bot: ${data.reply}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
 </body>
 </html>
-
